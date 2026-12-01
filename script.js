@@ -1,207 +1,183 @@
 
-const API = {
-  verify: "/api/verify-key",
-  vote: "/api/vote"
-};
+import USER_KEYS from "./user-keys.js";
+
+const STORAGE_KEY = "evorian_research_votes_v1";
+const USED_KEY = "evorian_research_used_v1";
+const SESSION_KEY = "evorian_research_session_v1";
+
+const $ = (selector) => document.querySelector(selector);
 
 const screens = {
-  access: document.querySelector("#access-screen"),
-  welcome: document.querySelector("#welcome-screen"),
-  voting: document.querySelector("#voting-screen"),
-  transition: document.querySelector("#transition-screen"),
-  thanks: document.querySelector("#thanks-screen")
+  access: $("#access-screen"),
+  build: $("#build-screen"),
+  vote: $("#vote-screen"),
+  thanks: $("#thanks-screen")
 };
 
-const accessForm = document.querySelector("#access-form");
-const accessInput = document.querySelector("#access-key");
-const accessError = document.querySelector("#access-error");
-const accessButton = document.querySelector("#access-button");
-const welcomeTitle = document.querySelector("#welcome-title");
-const progressFill = document.querySelector("#build-progress-fill");
-const buildCaption = document.querySelector("#build-caption");
-const cursorLayer = document.querySelector("#cursor-layer");
-const voteButton = document.querySelector("#vote-button");
-const selectionHint = document.querySelector("#selection-hint");
-const optionCards = [...document.querySelectorAll(".option-card")];
-
-let sessionToken = null;
+let currentTester = null;
 let selectedOption = null;
-let isSubmitting = false;
-
-const optionNames = {
-  minimalista: "Minimalista",
-  corporativa: "Corporativa",
-  editorial: "Editorial / Informativa",
-  futurista: "Futurista / Imersiva",
-  profissional: "Minimalista profissional"
-};
 
 function showScreen(name) {
-  Object.values(screens).forEach(screen => screen.classList.add("hidden"));
-  screens[name].classList.remove("hidden");
+  Object.values(screens).forEach(screen => screen.classList.remove("active"));
+  screens[name].classList.add("active");
 }
 
-function setAccessError(message = "") {
-  accessError.textContent = message;
-}
-
-async function postJSON(url, data) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "same-origin",
-    body: JSON.stringify(data)
-  });
-
-  let result = {};
+function readStorage(key, fallback) {
   try {
-    result = await response.json();
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
   } catch {
-    throw new Error("O servidor retornou uma resposta inválida.");
+    return fallback;
   }
-
-  if (!response.ok || result.ok !== true) {
-    throw new Error(result.message || "Não foi possível concluir a operação.");
-  }
-
-  return result;
 }
 
-accessForm.addEventListener("submit", async event => {
+function getVotes() {
+  return readStorage(STORAGE_KEY, []);
+}
+
+function getUsedKeys() {
+  return readStorage(USED_KEY, []);
+}
+
+function normalizeKey(value) {
+  return value.trim().toUpperCase();
+}
+
+function startBuild(name) {
+  $("#build-title").textContent = `Olá, ${name}!`;
+  $("#build-message").textContent = "Estamos preparando seu espaço de pesquisa.";
+
+  showScreen("build");
+
+  const duration = 2600;
+  const startedAt = performance.now();
+
+  function animate(now) {
+    const progress = Math.min((now - startedAt) / duration, 1);
+    const percent = Math.round(progress * 100);
+
+    $("#progress-bar").style.width = `${percent}%`;
+    $("#progress-label").textContent = `INICIALIZANDO · ${percent}%`;
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      $("#build-message").textContent = "Tudo pronto. Sua opinião começa agora.";
+      setTimeout(() => showScreen("vote"), 550);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+$("#access-form").addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const key = accessInput.value.trim().toUpperCase();
-  if (!key) return;
+  const key = normalizeKey($("#access-key").value);
+  const tester = USER_KEYS[key];
+  const error = $("#access-error");
 
-  setAccessError("");
-  accessButton.disabled = true;
-  accessButton.querySelector("span").textContent = "Verificando...";
-
-  try {
-    const result = await postJSON(API.verify, { key });
-
-    if (!result.testerName || !result.sessionToken) {
-      throw new Error("A resposta de identificação está incompleta.");
-    }
-
-    sessionToken = result.sessionToken;
-
-    const firstName = result.testerName.trim().split(/\s+/)[0];
-    welcomeTitle.textContent = `Olá, ${firstName}!`;
-
-    showScreen("welcome");
-    startConstruction();
-  } catch (error) {
-    setAccessError(error.message);
-  } finally {
-    accessButton.disabled = false;
-    accessButton.querySelector("span").textContent = "Continuar";
+  if (!tester) {
+    error.textContent = "Chave inválida. Verifique e tente novamente.";
+    return;
   }
+
+  if (getUsedKeys().includes(key)) {
+    error.textContent = "Esta chave já foi utilizada.";
+    return;
+  }
+
+  currentTester = { key, name: tester.testerName };
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentTester));
+
+  error.textContent = "";
+  startBuild(currentTester.name);
 });
 
-const cursorColors = ["#568dff", "#c47cff", "#45cdbd", "#ff8d9e"];
+$("#options-grid").addEventListener("click", (event) => {
+  const option = event.target.closest(".option");
+  if (!option) return;
 
-function createCursor(name, color, left, top, delay) {
-  const cursor = document.createElement("div");
-  cursor.className = "fake-cursor";
-  cursor.style.left = `${left}%`;
-  cursor.style.top = `${top}%`;
-  cursor.style.animationDelay = `${delay}s`;
-  cursor.style.setProperty("--cursor-color", color);
+  selectedOption = option.dataset.option;
 
-  cursor.innerHTML = `
-    <svg viewBox="0 0 18 22" fill="none" aria-hidden="true">
-      <path d="M2 1L15 13L9 14L6 21L2 1Z"
-        fill="${color}" stroke="white" stroke-width="1"/>
-    </svg>
-    <span>${name}</span>
-  `;
-
-  cursorLayer.appendChild(cursor);
-}
-
-function startConstruction() {
-  const names = [
-    "EVORIAN Design",
-    "Interface Agent",
-    "Research Agent",
-    "Experience Agent"
-  ];
-
-  names.forEach((name, index) => {
-    createCursor(
-      name,
-      cursorColors[index],
-      15 + index * 17,
-      28 + (index % 2) * 30,
-      index * -.7
-    );
+  document.querySelectorAll(".option").forEach(item => {
+    item.classList.toggle("selected", item === option);
   });
 
-  const captions = [
-    "Organizando referências e componentes...",
-    "Preparando as direções visuais...",
-    "Estruturando as opções de avaliação...",
-    "Sua experiência está quase pronta."
-  ];
-
-  let progress = 0;
-  let captionIndex = 0;
-
-  const interval = setInterval(() => {
-    progress += 4;
-    progressFill.style.width = `${Math.min(progress, 100)}%`;
-
-    if (progress >= (captionIndex + 1) * 25 && captionIndex < captions.length - 1) {
-      captionIndex++;
-      buildCaption.textContent = captions[captionIndex];
-    }
-
-    if (progress >= 100) {
-      clearInterval(interval);
-      setTimeout(() => showScreen("voting"), 500);
-    }
-  }, 110);
-}
-
-optionCards.forEach(card => {
-  card.addEventListener("click", () => {
-    if (isSubmitting) return;
-
-    optionCards.forEach(item => item.classList.remove("selected"));
-    card.classList.add("selected");
-
-    selectedOption = card.dataset.option;
-    voteButton.disabled = false;
-    selectionHint.textContent = `Selecionado: ${optionNames[selectedOption]}`;
-  });
+  $("#vote-button").disabled = false;
+  $("#selection-hint").textContent = `Selecionado: ${selectedOption}`;
 });
 
-voteButton.addEventListener("click", async () => {
-  if (!selectedOption || !sessionToken || isSubmitting) return;
+$("#vote-button").addEventListener("click", () => {
+  if (!currentTester || !selectedOption) return;
 
-  isSubmitting = true;
-  voteButton.disabled = true;
-  voteButton.textContent = "Registrando voto...";
+  const usedKeys = getUsedKeys();
+
+  if (usedKeys.includes(currentTester.key)) {
+    alert("Esta chave já registrou um voto neste navegador.");
+    return;
+  }
+
+  const votes = getVotes();
+
+  const vote = {
+    testerName: currentTester.name,
+    option: selectedOption,
+    date: new Date().toISOString()
+  };
 
   try {
-    // O servidor deve confirmar o registro antes de iniciar a animação.
-    await postJSON(API.vote, {
-      sessionToken,
-      option: selectedOption
-    });
+    votes.push(vote);
+    usedKeys.push(currentTester.key);
 
-    showScreen("transition");
-
-    // A transição luminosa permanece por aproximadamente 2 segundos.
-    setTimeout(() => {
-      showScreen("thanks");
-    }, 2000);
-
-  } catch (error) {
-    isSubmitting = false;
-    voteButton.disabled = false;
-    voteButton.innerHTML = 'Votar <span aria-hidden="true">↗</span>';
-    selectionHint.textContent = error.message;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
+    localStorage.setItem(USED_KEY, JSON.stringify(usedKeys));
+  } catch {
+    alert("Não foi possível registrar seu voto neste navegador.");
+    return;
   }
+
+  // Exportação local fica disponível no console durante a pesquisa.
+  console.info("EVORIAN Research: voto registrado localmente.");
+
+  showScreen("thanks");
 });
+
+window.exportEvorianResults = function () {
+  const votes = getVotes();
+
+  if (!votes.length) {
+    alert("Ainda não há votos registrados neste navegador.");
+    return;
+  }
+
+  const rows = [
+    ["Participante", "Escolha", "Data"],
+    ...votes.map(vote => [
+      vote.testerName,
+      vote.option,
+      vote.date
+    ])
+  ];
+
+  const csv = rows.map(row =>
+    row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(";")
+  ).join("\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = `evorian-research-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+
+  URL.revokeObjectURL(url);
+};
+
+console.info(
+  "Para exportar os resultados locais, execute: exportEvorianResults()"
+);
