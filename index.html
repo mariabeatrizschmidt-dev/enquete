@@ -4,269 +4,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070910" />
-  <meta name="description" content="EVORIAN Research — Kyorah Exodum." />
+  <meta name="theme-color" content="#080912" />
+  <meta name="description" content="Pesquisa de experiência e interface — Kyorah Exodum." />
   <title>EVORIAN Research — Kyorah Exodum</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
-  <script src="script.js" defer></script>
 </head>
-
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-
   <main id="app">
-
-    <!-- ACCESS -->
-    <section id="access-screen" class="screen access-screen">
-      <div class="brand">
-        <span class="brand-symbol">E</span>
-        <span>EVORIAN</span>
-      </div>
-
+    <section class="screen active" id="access-screen">
+      <div class="brand"><span class="brand-mark">E</span> EVORIAN<span class="brand-muted"> / RESEARCH</span></div>
       <div class="access-content">
-        <span class="eyebrow">EVORIAN RESEARCH ENVIRONMENT</span>
-        <h1>Um novo olhar<br />sobre o futuro.</h1>
-        <p class="muted">
-          Esta experiência é exclusiva para convidados da equipe EVORIAN.
-        </p>
-
+        <span class="eyebrow">KYORAH EXODUM · DESIGN RESEARCH</span>
+        <h1>O futuro também<br>é construído <span>com você.</span></h1>
+        <p>Uma breve pesquisa para definir a próxima direção visual do Kyorah Exodum.</p>
         <form id="access-form">
-          <label for="access-key">Sua chave de acesso</label>
-          <div class="key-input-wrap">
-            <input
-              id="access-key"
-              type="text"
-              placeholder="EVR-XXXX-XXXX"
-              autocomplete="off"
-              required
-            />
-            <button type="submit" id="access-button">
-              <span>Continuar</span>
-              <span aria-hidden="true">↗</span>
-            </button>
+          <label for="access-key">CHAVE DE ACESSO</label>
+          <div class="input-wrap">
+            <input id="access-key" type="text" placeholder="EVR-XXXX-XXXX" autocomplete="off" required maxlength="14" />
+            <button type="submit" aria-label="Continuar">→</button>
           </div>
-          <p id="access-error" class="error-message" aria-live="polite"></p>
+          <p class="error" id="access-error" aria-live="polite"></p>
         </form>
+        <span class="privacy-note">Acesso individual · EVORIAN Research</span>
       </div>
-
-      <footer>INTELLIGENCE. INNOVATION. HUMANITY.</footer>
+      <div class="access-footer">INTELLIGENCE. INNOVATION. HUMANITY.</div>
     </section>
 
-    <!-- WELCOME / CONSTRUCTION -->
-    <section id="welcome-screen" class="screen welcome-screen hidden">
-      <div class="topline">
-        <div class="brand small-brand">
-          <span class="brand-symbol">E</span>
-          <span>EVORIAN</span>
+    <section class="screen" id="build-screen">
+      <div class="brand"><span class="brand-mark">E</span> EVORIAN<span class="brand-muted"> / RESEARCH</span></div>
+      <div class="build-content">
+        <div class="cursor-stage" id="cursor-stage">
+          <div class="mini-window">
+            <div class="mini-top"><i></i><i></i><i></i><span>KYORAH EXODUM</span></div>
+            <div class="mini-body">
+              <div class="mini-side"></div>
+              <div class="mini-main"><div></div><div></div><div></div><div></div></div>
+            </div>
+          </div>
         </div>
-        <span class="topline-label">RESEARCH SESSION</span>
+        <span class="eyebrow">PREPARANDO SUA EXPERIÊNCIA</span>
+        <h2 id="build-title">Olá!</h2>
+        <p id="build-message">Estamos preparando seu espaço de pesquisa.</p>
+        <div class="progress-track"><div id="progress-bar"></div></div>
+        <span class="progress-label" id="progress-label">INICIALIZANDO · 0%</span>
       </div>
-
-      <div class="welcome-content">
-        <span class="eyebrow">PARTICIPAÇÃO CONFIRMADA</span>
-        <h1 id="welcome-title">Olá!</h1>
-        <p class="welcome-subtitle">
-          Estamos preparando algo para você.
-        </p>
-
-        <div class="build-stage">
-          <div class="build-heading">
-            <div>
-              <span class="eyebrow">ENVIRONMENT INITIALIZATION</span>
-              <h2>Construindo sua experiência</h2>
-            </div>
-            <span class="build-status">
-              <span class="status-dot"></span>
-              Em andamento
-            </span>
-          </div>
-
-          <div class="build-progress">
-            <div id="build-progress-fill"></div>
-          </div>
-
-          <div class="fake-workspace">
-            <div class="fake-toolbar">
-              <span class="fake-dot"></span>
-              <span class="fake-dot"></span>
-              <span class="fake-dot"></span>
-              <div class="fake-toolbar-line"></div>
-            </div>
-
-            <div class="fake-layout">
-              <div class="fake-sidebar">
-                <div class="fake-line wide"></div>
-                <div class="fake-line"></div>
-                <div class="fake-line"></div>
-                <div class="fake-line short"></div>
-              </div>
-
-              <div class="fake-main">
-                <div class="fake-line wide"></div>
-                <div class="fake-line medium"></div>
-                <div class="fake-cards">
-                  <div></div><div></div><div></div>
-                </div>
-              </div>
-            </div>
-
-            <div id="cursor-layer" aria-hidden="true"></div>
-          </div>
-
-          <p class="build-caption" id="build-caption">
-            Organizando referências e componentes...
-          </p>
-        </div>
-      </div>
-
-      <footer>POWERED BY EVORIAN</footer>
     </section>
 
-    <!-- VOTING -->
-    <section id="voting-screen" class="screen voting-screen hidden">
-      <header class="topline">
-        <div class="brand small-brand">
-          <span class="brand-symbol">E</span>
-          <span>EVORIAN</span>
-        </div>
-        <span class="topline-label">PRODUCT RESEARCH · 01 / 01</span>
+    <section class="screen" id="vote-screen">
+      <header class="vote-header">
+        <div class="brand"><span class="brand-mark">E</span> EVORIAN<span class="brand-muted"> / RESEARCH</span></div>
+        <span class="header-tag">KYORAH EXODUM <span>·</span> 01 / 01</span>
       </header>
-
-      <div class="voting-content">
-        <span class="eyebrow">KYORAH EXODUM · DESIGN DIRECTION</span>
-        <h1>Qual direção representa<br />o futuro do Kyorah?</h1>
-        <p class="muted">
-          Escolha a proposta que você considera mais adequada.
-          Sua opinião ajudará a orientar nossa próxima etapa.
-        </p>
+      <div class="vote-content">
+        <span class="eyebrow">PESQUISA DE DIREÇÃO VISUAL</span>
+        <h1>Qual experiência<br>representa o <span>futuro?</span></h1>
+        <p class="vote-description">Estamos definindo a linguagem visual do Kyorah Exodum. Escolha a direção que mais combina com a experiência que você gostaria de utilizar.</p>
 
         <div class="options-grid" id="options-grid">
-
-          <button class="option-card" data-option="minimalista" type="button">
-            <div class="option-preview preview-minimal">
-              <div class="preview-window">
-                <div class="preview-sidebar"></div>
-                <div class="preview-content">
-                  <i></i><i></i><i></i>
-                </div>
-              </div>
+          <button class="option" data-option="Minimalista">
+            <div class="preview preview-minimal">
+              <div class="preview-top"><b>◉</b><span>Chat</span><span>+</span></div>
+              <div class="preview-center"><strong>Como posso ajudar?</strong><div class="preview-input">Pergunte qualquer coisa...</div></div>
+              <span class="preview-caption">MINIMAL UI</span>
             </div>
-            <div class="option-info">
-              <div>
-                <h2>Minimalista</h2>
-                <p>Clareza, simplicidade e foco na conversa.</p>
-              </div>
-              <span class="select-indicator"></span>
-            </div>
+            <div class="option-info"><div><h3>Minimalista</h3><p>Limpeza visual, simplicidade e foco absoluto no conteúdo.</p></div><span class="radio"></span></div>
           </button>
 
-          <button class="option-card" data-option="corporativa" type="button">
-            <div class="option-preview preview-corporate">
-              <div class="preview-window">
-                <div class="corporate-header"></div>
-                <div class="corporate-grid"><i></i><i></i><i></i><i></i></div>
-              </div>
+          <button class="option" data-option="Corporativa">
+            <div class="preview preview-corporate">
+              <div class="corp-nav">◈ Copilot <span>Início　Chat　Biblioteca</span></div>
+              <div class="corp-content"><small>BEM-VINDO DE VOLTA</small><strong>Como podemos<br>ajudar hoje?</strong><div class="corp-cards"><i></i><i></i><i></i></div></div>
+              <span class="preview-caption">CORPORATE UI</span>
             </div>
-            <div class="option-info">
-              <div>
-                <h2>Corporativa</h2>
-                <p>Organização, produtividade e ferramentas integradas.</p>
-              </div>
-              <span class="select-indicator"></span>
-            </div>
+            <div class="option-info"><div><h3>Corporativa</h3><p>Organização, consistência e uma experiência profissional.</p></div><span class="radio"></span></div>
           </button>
 
-          <button class="option-card" data-option="editorial" type="button">
-            <div class="option-preview preview-editorial">
-              <div class="editorial-window">
-                <div class="editorial-title"></div>
-                <div class="editorial-lines"></div>
-                <div class="editorial-block"></div>
-              </div>
+          <button class="option" data-option="Editorial / Informativa">
+            <div class="preview preview-editorial">
+              <div class="editorial-nav">◉ PERPLEXITY <span>Discover　Library</span></div>
+              <div class="editorial-content"><small>EXPLORE IDEAS</small><strong>Onde começa<br>a curiosidade?</strong><div class="editorial-line"></div><div class="editorial-line short"></div></div>
+              <span class="preview-caption">EDITORIAL UI</span>
             </div>
-            <div class="option-info">
-              <div>
-                <h2>Editorial / Informativa</h2>
-                <p>Hierarquia visual, conteúdo e descoberta.</p>
-              </div>
-              <span class="select-indicator"></span>
-            </div>
+            <div class="option-info"><div><h3>Editorial / Informativa</h3><p>Hierarquia tipográfica, conteúdo e descoberta.</p></div><span class="radio"></span></div>
           </button>
 
-          <button class="option-card" data-option="futurista" type="button">
-            <div class="option-preview preview-futuristic">
-              <div class="futuristic-orb"></div>
-              <div class="futuristic-ring"></div>
+          <button class="option" data-option="Futurista / Imersiva">
+            <div class="preview preview-future">
+              <div class="future-orb"></div>
+              <div class="future-content"><small>OMNIA INTELLIGENCE</small><strong>Beyond<br>the known.</strong><span>◈ SYSTEM ONLINE</span></div>
+              <span class="preview-caption">IMMERSIVE UI</span>
             </div>
-            <div class="option-info">
-              <div>
-                <h2>Futurista / Imersiva</h2>
-                <p>Atmosfera tecnológica e identidade marcante.</p>
-              </div>
-              <span class="select-indicator"></span>
-            </div>
+            <div class="option-info"><div><h3>Futurista / Imersiva</h3><p>Identidade própria, profundidade e atmosfera tecnológica.</p></div><span class="radio"></span></div>
           </button>
 
-          <button class="option-card" data-option="profissional" type="button">
-            <div class="option-preview preview-linear">
-              <div class="linear-window">
-                <div class="linear-sidebar"></div>
-                <div class="linear-content">
-                  <i></i><i></i><i></i><i></i>
-                </div>
-              </div>
+          <button class="option" data-option="Minimalista profissional">
+            <div class="preview preview-linear">
+              <div class="linear-nav"><b>◈ Linear</b><span>⌕　＋</span></div>
+              <div class="linear-content"><small>WORKSPACE / OVERVIEW</small><strong>Good afternoon.</strong><div class="linear-task"></div><div class="linear-task"></div><div class="linear-task"></div></div>
+              <span class="preview-caption">PROFESSIONAL UI</span>
             </div>
-            <div class="option-info">
-              <div>
-                <h2>Minimalista profissional</h2>
-                <p>Precisão, sofisticação e estrutura funcional.</p>
-              </div>
-              <span class="select-indicator"></span>
-            </div>
+            <div class="option-info"><div><h3>Minimalista profissional</h3><p>Precisão, elegância e produtividade sem distrações.</p></div><span class="radio"></span></div>
           </button>
-
         </div>
 
-        <div class="vote-footer">
+        <div class="vote-bottom">
           <span id="selection-hint">Selecione uma direção para continuar.</span>
-          <button id="vote-button" disabled type="button">
-            Votar <span aria-hidden="true">↗</span>
-          </button>
+          <button id="vote-button" disabled>Votar <span>→</span></button>
         </div>
       </div>
-
-      <footer>SUA OPINIÃO AJUDA A CONSTRUIR O FUTURO.</footer>
+      <footer class="vote-footer">EVORIAN © 2026 <span>DESIGNING WHAT COMES NEXT.</span></footer>
     </section>
 
-    <!-- TRANSITION -->
-    <section id="transition-screen" class="transition-screen hidden">
-      <div class="live-gradient"></div>
-      <div class="live-glow glow-blue"></div>
-      <div class="live-glow glow-pink"></div>
-      <div class="live-glow glow-cyan"></div>
-      <div class="transition-noise"></div>
-    </section>
-
-    <!-- THANK YOU -->
-    <section id="thanks-screen" class="screen thanks-screen hidden">
-      <div class="thanks-content">
-        <span class="eyebrow">EVORIAN RESEARCH</span>
-        <div class="thanks-mark">E</div>
-        <h1>Obrigado!</h1>
+    <section class="screen" id="thanks-screen">
+      <div class="thank-glow"></div>
+      <div class="thank-content">
+        <span class="eyebrow">EVORIAN RESEARCH · KYORAH EXODUM</span>
+        <div class="thank-symbol">✳</div>
+        <h1>Obrigado<span>!</span></h1>
         <p>Sua opinião é muito importante!</p>
-        <span class="thanks-detail">
-          Em breve, publicaremos o resultado em nosso grupo de atualizações do Instagram.
-        </span>
-        <span class="thanks-signature">
-          INTELLIGENCE. INNOVATION. HUMANITY.
-        </span>
+        <small>Em breve, publicaremos o resultado em nosso grupo de atualizações do Instagram.</small>
+        <div class="thank-footer">INTELLIGENCE. INNOVATION. HUMANITY.</div>
       </div>
     </section>
-
   </main>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
